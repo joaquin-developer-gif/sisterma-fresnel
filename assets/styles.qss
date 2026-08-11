@@ -1,0 +1,81 @@
+QMainWindow {
+    background: #020617;
+}
+QWidget {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    color: #e5e7eb;
+}
+QGroupBox {
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    margin-top: 12px;
+    padding: 14px;
+    background-color: #0f172a;
+    font-weight: 600;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 14px;
+    padding: 0 6px;
+    color: #93c5fd;
+}
+QLineEdit, QComboBox, QTextEdit, QTextBrowser {
+    background-color: #111827;
+    color: #f9fafb;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px;
+}
+QLineEdit:focus, QComboBox:focus, QTextEdit:focus {
+    border: 1px solid #38bdf8;
+}
+QPushButton {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-weight: 600;
+}
+QPushButton:hover {
+    background-color: #1d4ed8;
+}
+QPushButton#dangerButton {
+    background-color: #dc2626;
+}
+QPushButton#secondaryButton {
+    background-color: #475569;
+}
+QLabel#titleLabel {
+    font-size: 26px;
+    font-weight: 800;
+    color: #f8fafc;
+}
+QLabel#subtitleLabel {
+    color: #94a3b8;
+}
+QLabel#qualityTitle {
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffffff;
+}
+QLabel#qualityMessage {
+    font-size: 14px;
+    color: #ffffff;
+}
+QTabWidget::pane {
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+}
+QTabBar::tab {
+    background: #0f172a;
+    color: #cbd5e1;
+    padding: 10px 16px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+QTabBar::tab:selected {
+    background: #1d4ed8;
+    color: white;
+}

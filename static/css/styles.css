@@ -1,0 +1,858 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-main: #020617;
+  --bg-card: #0f172a;
+  --bg-dark: #020617;
+  --bg-soft: #1e293b;
+
+  --border: #334155;
+  --border-soft: rgba(51, 65, 85, 0.7);
+
+  --text-main: #e5e7eb;
+  --text-light: #f8fafc;
+  --text-muted: #94a3b8;
+
+  --primary: #38bdf8;
+  --primary-dark: #0ea5e9;
+  --blue: #1d4ed8;
+  --green: #16a34a;
+  --yellow: #ca8a04;
+  --red: #dc2626;
+
+  --chat-overlay-1: rgba(2, 6, 23, 0.78);
+  --chat-overlay-2: rgba(2, 6, 23, 0.88);
+}
+
+/* =========================
+   MODO CLARO
+========================= */
+
+body.light-mode {
+  --bg-main: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-dark: #f1f5f9;
+  --bg-soft: #e2e8f0;
+
+  --border: #cbd5e1;
+  --border-soft: rgba(148, 163, 184, 0.75);
+
+  --text-main: #0f172a;
+  --text-light: #020617;
+  --text-muted: #475569;
+
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --blue: #2563eb;
+  --green: #059669;
+  --yellow: #d97706;
+  --red: #dc2626;
+
+  --chat-overlay-1: rgba(255, 255, 255, 0.18);
+  --chat-overlay-2: rgba(255, 255, 255, 0.28);
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(56, 189, 248, 0.12),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      rgba(37, 99, 235, 0.14),
+      transparent 35%
+    ),
+    var(--bg-main);
+  color: var(--text-main);
+  min-height: 100vh;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+body.light-mode {
+  --bg-main: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-dark: #f1f5f9;
+  --bg-soft: #e2e8f0;
+
+  --border: #cbd5e1;
+  --border-soft: rgba(148, 163, 184, 0.75);
+
+  --text-main: #0f172a;
+  --text-light: #020617;
+  --text-muted: #475569;
+
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --blue: #2563eb;
+  --green: #059669;
+  --yellow: #d97706;
+  --red: #dc2626;
+
+  /* overlay más liviano para que se vea mejor la imagen */
+  --chat-overlay-1: rgba(255, 255, 255, 0.18);
+  --chat-overlay-2: rgba(255, 255, 255, 0.28);
+}
+
+/* =========================
+   NAVBAR / TOPBAR
+========================= */
+
+.topbar {
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  border-bottom: 1px solid var(--border);
+  padding: 24px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+body.light-mode .topbar {
+  background: linear-gradient(135deg, #ffffff, #e2e8f0);
+}
+
+.topbar h1 {
+  margin: 0;
+  color: var(--primary);
+  letter-spacing: 0.3px;
+}
+
+.topbar p {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+}
+
+.badge {
+  background: var(--primary-dark);
+  color: #00111f;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-weight: bold;
+}
+
+body.light-mode .badge {
+  color: #ffffff;
+}
+
+/* Para navbar si tu HTML usa nav/nav-links/nav-link */
+nav {
+  background: rgba(2, 6, 23, 0.92);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-main);
+}
+
+body.light-mode nav {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.nav-link,
+.theme-toggle {
+  border: 1px solid transparent;
+}
+
+.theme-toggle,
+.nav-link.theme-toggle {
+  border: 1px solid var(--border);
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--primary);
+}
+
+.theme-toggle:hover,
+.nav-link.theme-toggle:hover {
+  background: rgba(56, 189, 248, 0.22);
+}
+
+/* =========================
+   LAYOUT GENERAL
+========================= */
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 32px 40px;
+}
+
+.card {
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+
+body.light-mode .card {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+}
+
+.card h2 {
+  margin-top: 0;
+  color: var(--text-light);
+}
+
+/* =========================
+   FORMULARIOS
+========================= */
+
+label {
+  display: block;
+  margin-top: 16px;
+  margin-bottom: 6px;
+  color: var(--text-main);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  background: var(--bg-dark);
+  color: var(--text-light);
+  outline: none;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+body.light-mode input,
+body.light-mode select,
+body.light-mode textarea {
+  border-color: #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #64748b;
+}
+
+/* =========================
+   BOTONES
+========================= */
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 13px 18px;
+  background: var(--primary);
+  color: #00111f;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+body.light-mode button {
+  color: #ffffff;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  background: var(--primary-dark);
+}
+
+button.secondary {
+  background: #334155;
+  color: var(--text-main);
+}
+
+body.light-mode button.secondary {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+button.secondary:hover {
+  background: #475569;
+}
+
+body.light-mode button.secondary:hover {
+  background: #cbd5e1;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+/* =========================
+   RESULTADOS
+========================= */
+
+.results-card {
+  grid-column: span 2;
+}
+
+.quality-panel {
+  padding: 18px;
+  border-radius: 14px;
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  text-align: center;
+  border: 1px solid transparent;
+}
+
+.quality-panel.neutral {
+  background: var(--bg-soft);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+.quality-panel.excellent {
+  background: var(--green);
+  color: #f0fdf4;
+}
+
+.quality-panel.good {
+  background: #0284c7;
+  color: #f0f9ff;
+}
+
+.quality-panel.regular {
+  background: var(--yellow);
+  color: #fffbeb;
+}
+
+.quality-panel.bad {
+  background: var(--red);
+  color: #fef2f2;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.metrics div {
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  padding: 18px;
+  border-radius: 14px;
+}
+
+body.light-mode .metrics div {
+  background: #ffffff;
+}
+
+.metrics span {
+  display: block;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.metrics strong {
+  font-size: 24px;
+  color: var(--primary);
+}
+
+ul {
+  padding-left: 20px;
+}
+
+li {
+  margin-bottom: 8px;
+}
+
+/* =========================
+   CHATBOT
+========================= */
+
+.chatbot-card {
+  grid-column: span 2;
+}
+
+/* Para versión con .chat-box */
+.chat-box {
+  height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 16px;
+
+  background:
+    linear-gradient(var(--chat-overlay-1), var(--chat-overlay-2)),
+    url("/static/img/imagen_atardecer.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Para versión con .chat-messages */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+
+  background:
+    linear-gradient(var(--chat-overlay-1), var(--chat-overlay-2)),
+    url("/static/img/imagen_atardecer.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Scroll moderno */
+.chat-box::-webkit-scrollbar,
+.chat-messages::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chat-box::-webkit-scrollbar-track,
+.chat-messages::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
+  border-radius: 999px;
+}
+
+.chat-box::-webkit-scrollbar-thumb,
+.chat-messages::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 999px;
+}
+
+.chat-box::-webkit-scrollbar-thumb:hover,
+.chat-messages::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+.user-msg,
+.assistant-msg {
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+  max-width: 78%;
+  backdrop-filter: blur(6px);
+}
+
+.user-msg {
+  background: rgba(29, 78, 216, 0.88);
+  color: white;
+  margin-left: auto;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+}
+
+.assistant-msg {
+  background: rgba(30, 41, 59, 0.88);
+  color: #e5e7eb;
+  margin-right: auto;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+body.light-mode .assistant-msg {
+  background: rgba(255, 255, 255, 0.88);
+  color: #0f172a;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+}
+
+body.light-mode .user-msg {
+  background: rgba(37, 99, 235, 0.88);
+  color: #ffffff;
+}
+
+/* Compatibilidad con burbujas .msg-bubble */
+.msg-bubble {
+  background: rgba(30, 41, 59, 0.88);
+  color: #e5e7eb;
+  backdrop-filter: blur(6px);
+}
+
+body.light-mode .msg-bubble {
+  background: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+}
+
+.msg.user .msg-bubble {
+  background: rgba(29, 78, 216, 0.88);
+  color: #ffffff;
+}
+
+.chat-input {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.chat-input input {
+  flex: 1;
+}
+
+.chat-input button {
+  min-width: 100px;
+}
+
+/* =========================
+   PANTALLA DE INICIO IA
+========================= */
+
+.hidden {
+  display: none !important;
+}
+
+.welcome-screen {
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(56, 189, 248, 0.25),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      rgba(37, 99, 235, 0.25),
+      transparent 35%
+    ),
+    var(--bg-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+}
+
+.welcome-card {
+  width: 100%;
+  max-width: 760px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  padding: 42px;
+  text-align: center;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.55);
+}
+
+body.light-mode .welcome-card {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.16);
+}
+
+.ai-avatar {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), #2563eb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 46px;
+  box-shadow: 0 0 40px rgba(56, 189, 248, 0.5);
+}
+
+.welcome-card h1 {
+  margin: 0;
+  color: var(--primary);
+  font-size: 38px;
+}
+
+.welcome-message {
+  margin: 18px auto 28px;
+  max-width: 620px;
+  color: var(--text-main);
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.quick-questions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 28px 0;
+}
+
+.quick-question {
+  background: #1e293b;
+  color: #e5e7eb;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+body.light-mode .quick-question {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.quick-question:hover {
+  background: #334155;
+}
+
+body.light-mode .quick-question:hover {
+  background: #e2e8f0;
+}
+
+.start-btn {
+  width: 100%;
+  margin-top: 10px;
+  font-size: 17px;
+  padding: 16px;
+}
+
+.app-content {
+  min-height: 100vh;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .results-card,
+  .chatbot-card {
+    grid-column: span 1;
+  }
+
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 22px 24px;
+  }
+
+  .chat-box {
+    height: 360px;
+  }
+
+  .user-msg,
+  .assistant-msg {
+    max-width: 90%;
+  }
+}
+
+@media (max-width: 700px) {
+  .welcome-card {
+    padding: 28px;
+  }
+
+  .quick-questions {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-card h1 {
+    font-size: 30px;
+  }
+
+  .chat-input {
+    flex-direction: column;
+  }
+
+  .chat-input button {
+    width: 100%;
+  }
+
+  .buttons {
+    flex-direction: column;
+  }
+
+  .buttons button {
+    width: 100%;
+  }
+}
+
+/* =========================
+   CHAT CON ALTURA FIJA
+   Evita que el chat alargue toda la página
+========================= */
+
+/* Contenedor principal de la pantalla */
+.home-layout {
+  height: calc(100vh - 60px - 72px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Panel completo del chat */
+.chat-panel {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Solo la zona de mensajes tendrá desplazamiento vertical */
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* Mantiene visibles y fijos los botones rápidos */
+.chat-options {
+  flex-shrink: 0;
+}
+
+/* Mantiene visible y fija el área para escribir */
+.chat-input-area {
+  flex-shrink: 0;
+}
+
+/* Evita que el formulario de la derecha agrande la pantalla */
+.form-panel {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Limita el crecimiento del campo de escritura */
+.chat-textarea {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text-main);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: none;
+  min-height: 24px;
+  max-height: 75px;
+  overflow-y: auto;
+  padding-top: 2px;
+}
+
+/* Texto más grande en las burbujas del chat */
+.msg-bubble {
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 500;
+  padding: 12px 16px;
+}
+
+/* Ajuste para pantallas pequeñas */
+@media (max-width: 900px) {
+  .home-layout {
+    height: auto;
+    min-height: calc(100vh - 60px);
+    overflow: visible;
+  }
+
+  .chat-panel {
+    height: 70vh;
+    min-height: 480px;
+  }
+
+  .form-panel {
+    height: auto;
+    overflow-y: visible;
+  }
+}
+
+/* =====================================================
+   CORRECCIÓN DEFINITIVA: CHAT CON ALTURA FIJA Y SCROLL
+   Debe permanecer al FINAL del archivo CSS
+===================================================== */
+
+html,
+body {
+  height: 100%;
+}
+
+/* En escritorio, la página no crece con los mensajes */
+@media (min-width: 901px) {
+  body {
+    height: 100vh !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  #page-home,
+  .page.active,
+  .app-content {
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #page-home {
+    height: calc(100vh - 60px) !important;
+    height: calc(100dvh - 60px) !important;
+  }
+
+  .home-layout {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .chat-panel {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  /* height: 0 evita que el contenido agrande el panel */
+  .chat-messages {
+    flex: 1 1 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+  }
+
+  .chat-header,
+  .chat-options,
+  .chat-input-area {
+    flex: 0 0 auto !important;
+  }
+
+  .form-panel {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+}
+
+/* El área de escritura tampoco puede aumentar indefinidamente */
+.chat-textarea {
+  min-height: 24px !important;
+  max-height: 75px !important;
+  overflow-y: auto !important;
+  resize: none !important;
+}

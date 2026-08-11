@@ -1,0 +1,2159 @@
+1<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculador de Zona de Fresnel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #070C14;
+    --bg2: #0D1421;
+    --bg3: #111827;
+    --border: rgba(59,130,246,0.18);
+    --border2: rgba(59,130,246,0.35);
+    --blue: #3B82F6;
+    --blue-dim: rgba(59,130,246,0.12);
+    --blue-glow: rgba(59,130,246,0.08);
+    --violet: #7C3AED;
+    --violet-dim: rgba(124,58,237,0.12);
+    --text: #F1F5F9;
+    --text2: #94A3B8;
+    --text3: #475569;
+    --green: #10B981;
+    --green-dim: rgba(16,185,129,0.12);
+    --red: #EF4444;
+    --red-dim: rgba(239,68,68,0.12);
+    --amber: #F59E0B;
+    --font: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --chat-overlay-1: rgba(7, 12, 20, 0.72);
+    --chat-overlay-2: rgba(7, 12, 20, 0.88);
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* NAVBAR */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(7,12,20,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 17px; color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--blue), var(--violet));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-logo svg { width: 18px; height: 18px; }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-link {
+    padding: 6px 14px; border-radius: 8px;
+    text-decoration: none; font-size: 14px; font-weight: 500;
+    color: var(--text2); transition: all 0.18s;
+    cursor: pointer; border: none; background: none;
+  }
+  .nav-link:hover, .nav-link.active {
+    background: var(--blue-dim); color: var(--blue);
+  }
+
+
+
+  /* MODO CLARO */
+  body.light-mode {
+    --bg: #F8FAFC;
+    --bg2: #FFFFFF;
+    --bg3: #EEF2FF;
+    --border: rgba(37,99,235,0.18);
+    --border2: rgba(37,99,235,0.35);
+    --blue: #2563EB;
+    --blue-dim: rgba(37,99,235,0.12);
+    --blue-glow: rgba(37,99,235,0.08);
+    --violet: #7C3AED;
+    --violet-dim: rgba(124,58,237,0.12);
+    --text: #0F172A;
+    --text2: #334155;
+    --text3: #64748B;
+    --green: #059669;
+    --green-dim: rgba(5,150,105,0.12);
+    --red: #DC2626;
+    --red-dim: rgba(220,38,38,0.12);
+    --amber: #D97706;
+    --chat-overlay-1: rgba(248,250,252,0.72);
+    --chat-overlay-2: rgba(248,250,252,0.88);
+  }
+
+  body.light-mode nav {
+    background: rgba(255,255,255,0.92);
+    border-bottom-color: rgba(37,99,235,0.18);
+  }
+
+  body.light-mode .chat-panel,
+  body.light-mode .chat-header,
+  body.light-mode .chat-input-area,
+  body.light-mode .form-panel,
+  body.light-mode footer,
+  body.light-mode .data-card,
+  body.light-mode .result-card,
+  body.light-mode .viz-wrap {
+    background: var(--bg2);
+  }
+
+  body.light-mode .chat-input-wrap,
+  body.light-mode .field-input-wrap,
+  body.light-mode .unit-toggle,
+  body.light-mode .freq-chip {
+    background: #FFFFFF;
+  }
+
+  body.light-mode input,
+  body.light-mode select,
+  body.light-mode textarea {
+    color: var(--text);
+  }
+
+  body.light-mode .msg-bubble {
+    background: rgba(255,255,255,0.90);
+    color: var(--text);
+  }
+
+  body.light-mode .msg.user .msg-bubble {
+    background: rgba(255,255,255,0.92);
+    color: #0F172A;
+    border-color: rgba(37,99,235,0.18);
+  }
+
+  .theme-toggle {
+    border: 1px solid var(--border2);
+    background: var(--blue-dim);
+    color: var(--blue);
+  }
+
+  .theme-toggle:hover {
+    background: rgba(59,130,246,0.22);
+  }
+
+
+  /* BOTÓN LIMPIAR DATOS EN NAVBAR */
+  .nav-refresh-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid #FDBA74;
+    background: #F97316;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: all 0.18s;
+    box-shadow: 0 3px 10px rgba(249,115,22,0.25);
+  }
+
+  .nav-refresh-btn:hover {
+    background: #EA580C;
+    color: #FFFFFF;
+    border-color: #FED7AA;
+    box-shadow: 0 5px 14px rgba(249,115,22,0.35);
+    transform: translateY(-1px);
+  }
+
+  .nav-refresh-btn:active {
+    transform: scale(0.97);
+  }
+
+  body.light-mode .nav-refresh-btn {
+    background: #F97316;
+    color: #FFFFFF;
+    border-color: #FDBA74;
+  }
+
+  body.light-mode .nav-refresh-btn:hover {
+    background: #EA580C;
+    color: #FFFFFF;
+  }
+
+  /* PAGES */
+  .page { display: none; flex: 1; }
+  .page.active { display: flex; flex-direction: column; }
+
+  /* HOME PAGE */
+  .home-layout {
+    display: grid; grid-template-columns: 1fr 420px;
+    gap: 0; flex: 1; min-height: calc(100vh - 60px - 72px);
+  }
+
+  /* CHAT PANEL */
+  .chat-panel {
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    background: var(--bg);
+  }
+  .chat-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  .chat-header h2 { font-size: 15px; font-weight: 600; color: var(--text); }
+  .chat-header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+
+  background:
+    linear-gradient(
+      var(--chat-overlay-1),
+      var(--chat-overlay-2)
+    ),
+    url("/static/img/imagen_atardecer.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  }
+  .msg {
+    display: flex; gap: 10px; align-items: flex-start;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+  .msg-avatar {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  }
+  .msg-avatar.ai { background: linear-gradient(135deg, var(--blue), var(--violet)); color: #fff; }
+  .msg-avatar.user { background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); font-size: 12px; }
+  .msg-bubble {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px;
+    font-size: 13.5px; line-height: 1.55; color: var(--text);
+    max-width: calc(100% - 44px);
+  }
+  .msg.user .msg-bubble {
+    background: rgba(255,255,255,0.92);
+    border-color: rgba(255,255,255,0.35);
+    color: #0F172A;
+  }
+  .msg.user { flex-direction: row-reverse; }
+  .chat-options { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 1.25rem 0.75rem; }
+  .chat-opt {
+    padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border2); background: var(--blue-dim);
+    color: var(--blue); font-size: 12.5px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .chat-opt:hover { background: rgba(59,130,246,0.22); border-color: var(--blue); }
+  .chat-input-area {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  .chat-input-wrap {
+    display: flex; align-items: flex-end; gap: 8px;
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 12px; padding: 8px 10px 8px 14px;
+    transition: border-color 0.18s;
+  }
+  .chat-input-wrap:focus-within { border-color: var(--blue); }
+  .chat-textarea {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: var(--font); font-size: 13.5px;
+    resize: none; min-height: 22px; max-height: 120px;
+    line-height: 1.5; padding-top: 2px;
+  }
+  .chat-textarea::placeholder { color: var(--text3); }
+  .chat-send {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--blue); border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.15s; flex-shrink: 0;
+  }
+  .chat-send:hover { background: #2563EB; }
+  .chat-send svg { width: 16px; height: 16px; color: #fff; }
+
+
+  .ai-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1px solid rgba(16,185,129,0.25);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* FORM PANEL */
+  .form-panel {
+    overflow-y: auto; background: var(--bg2);
+    scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+  }
+  .form-inner { padding: 1.5rem; }
+  .form-section { margin-bottom: 1.75rem; }
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--text3);
+    margin-bottom: 12px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .field-group { display: flex; flex-direction: column; gap: 10px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 500; color: var(--text2); }
+  .field-input-wrap {
+    display: flex; align-items: center;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    transition: border-color 0.18s;
+  }
+  .field-input-wrap:focus-within { border-color: var(--blue); }
+  .field-input-wrap input, .field-input-wrap select {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: var(--mono); font-size: 14px;
+    padding: 9px 12px; width: 100%;
+  }
+  .field-input-wrap select { font-family: var(--font); color: var(--text); }
+  .field-input-wrap select option { background: var(--bg3); }
+  .field-unit {
+    padding: 0 10px; font-size: 12px; font-weight: 500;
+    color: var(--text3); background: var(--bg);
+    border-left: 1px solid var(--border); white-space: nowrap;
+    align-self: stretch; display: flex; align-items: center;
+  }
+  .field-error { font-size: 11.5px; color: var(--red); display: none; }
+  .field.has-error .field-input-wrap { border-color: var(--red); }
+  .field.has-error .field-error { display: block; }
+
+  /* Distance unit toggle */
+  .unit-toggle { display: flex; gap: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+  .unit-btn {
+    flex: 1; padding: 6px 0; text-align: center;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    border: none; background: none; color: var(--text2);
+    transition: all 0.15s;
+  }
+  .unit-btn.active { background: var(--blue-dim); color: var(--blue); }
+
+  /* Freq presets */
+  .freq-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .freq-chip {
+    padding: 4px 10px; border-radius: 20px;
+    border: 1px solid var(--border); background: var(--bg);
+    color: var(--text2); font-size: 11.5px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .freq-chip:hover { border-color: var(--blue); color: var(--blue); }
+  .freq-chip.active { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
+
+  /* Obstruction panel */
+  .obs-row { display: flex; flex-direction: column; gap: 8px; }
+  .obs-item { display: flex; gap: 8px; align-items: center; }
+  .obs-item .field-input-wrap { flex: 1; }
+  .obs-item .field-input-wrap input { padding: 7px 10px; font-size: 13px; }
+  .obs-label { font-size: 12px; color: var(--text2); min-width: 100px; }
+  .add-obs-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: var(--radius);
+    border: 1px dashed var(--border2); background: none;
+    color: var(--text2); font-size: 12.5px; cursor: pointer;
+    transition: all 0.15s; font-family: var(--font);
+  }
+  .add-obs-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+
+  /* CALC BUTTON */
+  .calc-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    border: 1px solid #34D399;
+    border-radius: var(--radius);
+    color: #FFFFFF;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 0.5rem;
+    box-shadow: 0 4px 14px rgba(16,185,129,0.25);
+  }
+
+  .calc-btn:hover {
+    background: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+    border-color: #6EE7B7;
+    box-shadow: 0 6px 20px rgba(16,185,129,0.40);
+    transform: translateY(-1px);
+  }
+
+  .calc-btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* RESULTS */
+  #results-section { display: none; }
+  .result-cards {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 1.25rem;
+  }
+  .result-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+  }
+  .result-card.main { grid-column: 1 / -1; border-color: var(--blue); background: var(--blue-glow); }
+  .result-card .rc-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .result-card .rc-value { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--text); }
+  .result-card.main .rc-value { font-size: 28px; color: var(--blue); }
+  .result-card .rc-unit { font-size: 13px; color: var(--text2); font-family: var(--mono); }
+  .result-card .rc-sub { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+  /* STATUS BADGE */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 20px;
+    font-size: 12.5px; font-weight: 600; margin-bottom: 1rem;
+  }
+  .status-badge.ok { background: var(--green-dim); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .status-badge.warn { background: rgba(245,158,11,0.12); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .status-badge.bad { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  /* VISUALIZATION */
+  .viz-wrap {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 1.25rem;
+  }
+  .viz-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; padding: 10px 14px 0; }
+  #fresnel-canvas { width: 100%; display: block; }
+
+  /* DATA PAGE */
+  .data-page { flex: 1; padding: 2.5rem 2rem; max-width: 900px; margin: 0 auto; width: 100%; }
+  .data-page h1 { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 0.5rem; }
+  .data-page .subtitle { color: var(--text2); margin-bottom: 2rem; font-size: 15px; }
+  .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .data-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.5rem;
+  }
+  .data-card h3 { font-size: 15px; font-weight: 600; color: var(--blue); margin-bottom: 1rem; }
+  .data-card p { font-size: 13.5px; color: var(--text2); line-height: 1.65; }
+  .data-card .formula {
+    margin-top: 1rem; padding: 10px 14px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; font-family: var(--mono); font-size: 14px;
+    color: var(--blue); text-align: center;
+  }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .data-table th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); background: var(--bg); border-bottom: 1px solid var(--border); }
+  .data-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text2); }
+  .data-table td:first-child { color: var(--text); font-weight: 500; }
+  .data-table tr:last-child td { border-bottom: none; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    background: var(--bg2);
+    padding: 1.25rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text3); flex-wrap: wrap; gap: 0.75rem;
+  }
+  .footer-info { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .footer-name { color: var(--text2); font-weight: 500; }
+  footer a { color: var(--blue); text-decoration: none; transition: color 0.15s; }
+  footer a:hover { color: #93C5FD; }
+  .footer-right { display: flex; align-items: center; gap: 1rem; }
+
+  /* UTILS */
+  .hidden { display: none !important; }
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input[type="number"] { -moz-appearance: textfield; }
+
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+/* =========================
+   CORRECCIÓN IMAGEN EN MODO CLARO
+========================= */
+
+body.light-mode .chat-messages {
+  background:
+    linear-gradient(
+      rgba(255, 255, 255, 0.04),
+      rgba(255, 255, 255, 0.10)
+    ),
+    url("/static/img/imagen_atardecer.png") !important;
+
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+/* Oscurece apenas las burbujas para que el texto siga legible */
+body.light-mode .msg-bubble {
+  background: rgba(255, 255, 255, 0.88);
+  color: #0f172a;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+}
+
+/* Mantiene más visible la imagen del chat */
+body.light-mode .chat-panel {
+  background: #ffffff;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  @media (max-width: 768px) {
+    .home-layout { grid-template-columns: 1fr; }
+    .form-panel { min-height: 600px; }
+    .chat-panel { min-height: 400px; }
+  }
+
+/* =========================================================
+   CHAT CON ALTURA FIJA
+   Los mensajes se desplazan dentro del chat sin alargar la página
+========================================================= */
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  height: 100vh;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* El navbar y el footer conservan su tamaño */
+nav,
+footer {
+  flex-shrink: 0;
+}
+
+/* La página activa ocupa únicamente el espacio disponible */
+.page {
+  min-height: 0 !important;
+  overflow: hidden;
+}
+
+.page.active {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Contenedor de chat y formulario */
+.home-layout {
+  flex: 1 1 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Panel izquierdo */
+.chat-panel {
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cabecera fija */
+.chat-header {
+  flex: 0 0 auto;
+}
+
+/* Solo esta parte tiene desplazamiento vertical */
+.chat-messages {
+  flex: 1 1 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+}
+
+/* Botones rápidos y entrada siempre visibles */
+.chat-options,
+.chat-input-area {
+  flex: 0 0 auto;
+}
+
+/* El textarea puede crecer un poco, pero no estira el panel */
+.chat-textarea {
+  min-height: 24px;
+  max-height: 75px !important;
+  overflow-y: auto !important;
+  resize: none;
+}
+
+/* Panel derecho con desplazamiento independiente */
+.form-panel {
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+}
+
+/* En pantallas pequeñas se recupera el desplazamiento normal */
+@media (max-width: 768px) {
+  body {
+    height: auto;
+    min-height: 100vh !important;
+    overflow-y: auto !important;
+  }
+
+  .page.active,
+  .home-layout,
+  .chat-panel,
+  .form-panel {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .chat-messages {
+    flex: none !important;
+    height: 480px !important;
+    min-height: 320px !important;
+    overflow-y: auto !important;
+  }
+}
+
+
+/* =========================================================
+   TAMAÑO DE LETRA DEL CHAT
+========================================================= */
+
+/* Mensajes del usuario y de la IA */
+.msg-bubble {
+  font-size: 18px !important;
+  line-height: 1.6 !important;
+  font-weight: 500;
+  padding: 12px 16px;
+}
+
+/* Campo donde se escribe el mensaje */
+.chat-textarea {
+  font-size: 17px !important;
+  line-height: 1.5 !important;
+}
+
+/* Botones rápidos debajo del chat */
+.chat-opt {
+  font-size: 14px !important;
+  padding: 8px 14px;
+}
+
+
+  /* PERFIL DEL TERRENO */
+  .api-error { margin-top: 10px; padding: 10px 12px; border: 1px solid rgba(239,68,68,.35); border-radius: 8px; background: var(--red-dim); color: var(--red); font-size: 12.5px; display: none; }
+
+
+
+/* =========================================================
+   FONDO CELESTE SUAVE DEL FORMULARIO EN MODO CLARO
+========================================================= */
+body.light-mode .form-panel {
+  background: linear-gradient(180deg, #F4FAFF 0%, #EAF5FF 100%) !important;
+}
+
+body.light-mode .form-inner {
+  background: transparent;
+}
+
+
+/* =========================================================
+   NAVBAR GRIS F-16
+========================================================= */
+nav {
+  background: linear-gradient(180deg, #707780 0%, #5F666F 100%) !important;
+  border-bottom: 1px solid #4B5158 !important;
+}
+
+.nav-brand {
+  color: #FFFFFF !important;
+}
+
+.nav-link {
+  color: #F1F5F9 !important;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: #FFFFFF !important;
+}
+
+.theme-toggle {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #FFFFFF !important;
+}
+
+body.light-mode nav {
+  background: linear-gradient(180deg, #707780 0%, #5F666F 100%) !important;
+  border-bottom-color: #4B5158 !important;
+}
+
+body.light-mode .nav-link,
+body.light-mode .nav-brand,
+body.light-mode .theme-toggle {
+  color: #FFFFFF !important;
+}
+
+
+
+/* =========================================================
+   FORMULARIO COMPACTO + BOTÓN SIEMPRE VISIBLE
+========================================================= */
+.form-inner {
+  padding: 0.85rem 1rem 1rem !important;
+}
+
+.form-section {
+  margin-bottom: 1rem !important;
+}
+
+.section-label {
+  margin-bottom: 8px !important;
+  padding-bottom: 4px !important;
+}
+
+.field-group { gap: 7px !important; }
+.field-row { gap: 8px !important; }
+.field { gap: 3px !important; }
+
+.unit-toggle {
+  margin-bottom: 6px !important;
+}
+
+.unit-btn {
+  padding: 5px 0 !important;
+}
+
+.freq-presets {
+  gap: 4px !important;
+  margin-bottom: 6px !important;
+}
+
+.freq-chip {
+  padding: 3px 9px !important;
+}
+
+.field-input-wrap input,
+.field-input-wrap select {
+  padding: 7px 10px !important;
+}
+
+.form-section p {
+  margin-bottom: 6px !important;
+  margin-top: 5px !important;
+  line-height: 1.35 !important;
+}
+
+.calc-btn {
+  position: sticky;
+  bottom: 10px;
+  z-index: 20;
+  margin-top: 0.25rem !important;
+  padding: 10px !important;
+  box-shadow: 0 6px 20px rgba(16,185,129,0.35);
+}
+
+body.light-mode .calc-btn {
+  box-shadow: 0 6px 20px rgba(16,185,129,0.28);
+}
+
+
+
+/* =========================================================
+   FOOTER GRIS AZULADO ESTILO F-16
+========================================================= */
+footer {
+  background: linear-gradient(180deg, #59636F 0%, #46505B 100%) !important;
+  border-top: 1px solid #39424C !important;
+  color: #E2E8F0 !important;
+}
+
+.footer-name {
+  color: #FFFFFF !important;
+}
+
+footer a {
+  color: #D7E7FF !important;
+}
+
+footer a:hover {
+  color: #FFFFFF !important;
+}
+
+body.light-mode footer {
+  background: linear-gradient(180deg, #68727D 0%, #525C67 100%) !important;
+  border-top-color: #424B55 !important;
+  color: #E2E8F0 !important;
+}
+
+body.light-mode .footer-name,
+body.light-mode footer a {
+  color: #FFFFFF !important;
+}
+
+/* BOTONES NUMERADOS DEL FLUJO */
+.chat-opt.current-step {
+  border-color: var(--blue);
+  background: var(--blue-dim);
+  font-weight: 700;
+}
+
+.chat-opt.completed {
+  border-color: rgba(16,185,129,0.45);
+  background: var(--green-dim);
+  color: var(--green);
+}
+
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="nav-brand" href="#" onclick="showPage('home')">
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+        <ellipse cx="12" cy="12" rx="10" ry="4" />
+        <ellipse cx="12" cy="12" rx="7" ry="3" />
+        <ellipse cx="12" cy="12" rx="4" ry="2" />
+      </svg>
+    </div>
+    Calculador de Zona de Fresnel
+  </a>
+  <div class="nav-links">
+    <button type="button" class="nav-link active" id="nav-home" onclick="showPage('home')">Inicio</button>
+    <button type="button" class="nav-link" id="nav-data" onclick="showPage('data')">Datos</button>
+    <button type="button" class="nav-link theme-toggle" id="theme-toggle" onclick="toggleTheme()">
+      ☀️ Modo claro
+    </button>
+    <button type="button" class="nav-refresh-btn" id="btn-refresh-page" onclick="resetPageData()">
+      🧹 Limpiar datos
+    </button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="home-layout">
+
+    <!-- CHAT PANEL -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <h2>Asistente TECNICO IA</h2>
+        <p>INGRESA TUS DATOS POR CHAT O COMPLETANDO EL FORMULARIO →</p><span class="ai-status">● IA local con Ollama</span>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg ai">
+          <div class="msg-avatar ai">F</div>
+          <div class="msg-bubble">
+            ¡Hola! Soy tu asistente para calcular la <strong>Zona de Fresnel</strong>.<br><br>
+            📡 Para iniciar, ingresá la <strong>distancia entre la antena A y la antena B</strong>.<br>
+            Podés escribirla en kilómetros o metros.<br><br>
+            Ejemplos: <strong>“10 km”</strong> o <strong>“10000 metros”</strong>.
+            <div id="tips-list" style="display:none">
+              <div class="tip-item" id="tip-dist"></div>
+              <div class="tip-item" id="tip-freq"></div>
+              <div class="tip-item" id="tip-h1"></div>
+              <div class="tip-item" id="tip-h2"></div>
+              <div class="tip-item" id="tip-obs"></div>
+            </div>
+            <div id="tips-done" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-options" id="chat-options">
+        <button class="chat-opt" id="step-btn-1" onclick="chatShortcut('distancia')">1 · 📡 Ingresar distancia</button>
+        <button class="chat-opt" id="step-btn-2" onclick="chatShortcut('frecuencia')">2 · 📶 Elegir frecuencia</button>
+        <button class="chat-opt" id="step-btn-3" onclick="chatShortcut('antenas')">3 · 🗼 Altura de antenas</button>
+        <button class="chat-opt" id="step-btn-4" onclick="chatShortcut('obstruccion')">4 · 🌳 Obstrucción</button>
+      </div>
+      <div class="chat-input-area">
+        <div class="chat-input-wrap">
+          <textarea class="chat-textarea" id="chat-input" placeholder="Escribí aquí..." rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"
+            oninput="autoResize(this)"></textarea>
+          <button class="chat-send" onclick="sendChat()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM PANEL -->
+    <div class="form-panel">
+      <div class="form-inner">
+
+        <!-- DISTANCIA -->
+        <div class="form-section">
+          <div class="section-label">Distancia del enlace</div>
+          <div class="unit-toggle" id="unit-toggle">
+            <button class="unit-btn active" onclick="setDistUnit('km')" id="btn-km">km</button>
+            <button class="unit-btn" onclick="setDistUnit('m')" id="btn-m">metros</button>
+          </div>
+          <div class="field" id="field-dist">
+            <label>Distancia <span id="dist-unit-label">(km)</span></label>
+            <div class="field-input-wrap">
+              <input type="text" id="inp-dist" placeholder="Ej: 12.5" oninput="validateNum(this,'field-dist');if(this.value)dismissTip('dist')" autocomplete="off">
+              <span class="field-unit" id="dist-unit-suffix">km</span>
+            </div>
+            <span class="field-error">Ingresá un número válido (use punto o coma como decimal)</span>
+          </div>
+        </div>
+
+        <!-- FRECUENCIA -->
+        <div class="form-section">
+          <div class="section-label">Frecuencia</div>
+          <div class="freq-presets">
+            <button class="freq-chip" onclick="setFreq('0.9')" id="chip-0.9">900 MHz</button>
+            <button class="freq-chip" onclick="setFreq('2.4')" id="chip-2.4">2.4 GHz</button>
+            <button class="freq-chip" onclick="setFreq('5.8')" id="chip-5.8">5.8 GHz</button>
+            <button class="freq-chip" onclick="setFreq('11')" id="chip-11">11 GHz</button>
+            <button class="freq-chip" onclick="setFreq('23')" id="chip-23">23 GHz</button>
+            <button class="freq-chip" onclick="setFreq('28')" id="chip-28">28 GHz</button>
+          </div>
+          <div class="field" id="field-freq">
+            <label>Frecuencia (GHz)</label>
+            <div class="field-input-wrap">
+              <input type="text" id="inp-freq" placeholder="Ej: 5.8" oninput="validateNum(this,'field-freq');syncFreqChips();if(this.value)dismissTip('freq')" autocomplete="off">
+              <span class="field-unit">GHz</span>
+            </div>
+            <span class="field-error">Ingresá un número válido mayor a 0</span>
+          </div>
+        </div>
+
+        <!-- ALTURAS -->
+        <div class="form-section">
+          <div class="section-label">Altura de antenas</div>
+          <div class="field-row">
+            <div class="field" id="field-h1">
+              <label>Antena 1 (m)</label>
+              <div class="field-input-wrap">
+                <input type="text" id="inp-h1" placeholder="Ej: 20" oninput="validateNum(this,'field-h1');if(this.value)dismissTip('h1')" autocomplete="off">
+                <span class="field-unit">m</span>
+              </div>
+              <span class="field-error">Número inválido</span>
+            </div>
+            <div class="field" id="field-h2">
+              <label>Antena 2 (m)</label>
+              <div class="field-input-wrap">
+                <input type="text" id="inp-h2" placeholder="Ej: 18" oninput="validateNum(this,'field-h2');if(this.value)dismissTip('h2')" autocomplete="off">
+                <span class="field-unit">m</span>
+              </div>
+              <span class="field-error">Número inválido</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- OBSTRUCCIÓN LINEAL -->
+        <div class="form-section">
+          <div class="section-label">Obstrucción lineal</div>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:10px">
+            Ingresá la distancia desde la antena A y la altura del edificio u obstáculo sobre el suelo.
+          </p>
+          <div class="field-row">
+            <div class="field" id="field-obs-dist">
+              <label>Distancia desde A (km)</label>
+              <div class="field-input-wrap">
+                <input type="text" id="inp-obs-dist" placeholder="Ej: 5" oninput="validateOptionalNum(this,'field-obs-dist')" autocomplete="off">
+                <span class="field-unit">km</span>
+              </div>
+              <span class="field-error">Debe estar dentro del enlace</span>
+            </div>
+            <div class="field" id="field-obs-height">
+              <label>Altura del obstáculo (m)</label>
+              <div class="field-input-wrap">
+                <input type="text" id="inp-obs-height" placeholder="Ej: 5" oninput="validateOptionalNum(this,'field-obs-height')" autocomplete="off">
+                <span class="field-unit">m</span>
+              </div>
+              <span class="field-error">Ingresá una altura válida</span>
+            </div>
+          </div>
+          <p style="font-size:11.5px;color:var(--text3);margin-top:8px">
+            Dejá ambos campos vacíos cuando no exista una obstrucción.
+          </p>
+        </div>
+
+        <!-- CALCULAR -->
+        <button class="calc-btn" onclick="calcular()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 8 12 12 14.5 14.5"/>
+          </svg>
+          Calcular Zona de Fresnel
+        </button>
+
+        <!-- RESULTS -->
+        <div id="results-section" style="margin-top:1.5rem">
+          <div class="section-label" style="margin-bottom:1rem">Resultados</div>
+          <div id="status-container"></div>
+          <div class="result-cards">
+            <div class="result-card main">
+              <div class="rc-label">Radio máximo Zona Fresnel (F₁)</div>
+              <div class="rc-value" id="res-f1">—</div>
+              <div class="rc-unit">metros</div>
+            </div>
+            <div class="result-card">
+              <div class="rc-label">Distancia</div>
+              <div class="rc-value" id="res-dist">—</div>
+              <div class="rc-unit">km</div>
+            </div>
+            <div class="result-card">
+              <div class="rc-label">Frecuencia</div>
+              <div class="rc-value" id="res-freq">—</div>
+              <div class="rc-unit">GHz</div>
+            </div>
+            <div class="result-card">
+              <div class="rc-label">60% de F₁ (mínimo libre recomendado)</div>
+              <div class="rc-value" id="res-60">—</div>
+              <div class="rc-unit">metros</div>
+            </div>
+            <div class="result-card">
+              <div class="rc-label">Margen mínimo sobre el suelo</div>
+              <div class="rc-value" id="res-hmin">—</div>
+              <div class="rc-unit">metros</div>
+              <div class="rc-sub" id="res-critical">Suelo plano supuesto</div>
+            </div>
+          </div>
+
+          <div class="viz-wrap">
+            <div class="viz-label">Perfil del enlace</div>
+            <canvas id="fresnel-canvas" height="180"></canvas>
+          </div>
+
+          <div id="terrain-results"></div>
+          <div class="api-error" id="api-error"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DATA PAGE -->
+<div class="page" id="page-data">
+  <div class="data-page">
+    <h1>Documentación técnica</h1>
+    <p class="subtitle">Conceptos y fórmulas de la Zona de Fresnel para enlaces de microondas.</p>
+
+    <div class="data-grid">
+      <div class="data-card">
+        <h3>¿Qué es la Zona de Fresnel?</h3>
+        <p>Es una serie de elipsoides concéntricos alrededor de la línea de visión directa (LOS) entre dos antenas. Define las regiones del espacio donde las ondas de radio se propagan.</p>
+        <p style="margin-top:0.75rem">La primera zona (F₁) es la más crítica: si se obstruye más del 40%, la señal sufre pérdidas significativas.</p>
+      </div>
+      <div class="data-card">
+        <h3>Fórmula F₁ (radio máximo)</h3>
+        <p>El radio máximo de la primera zona de Fresnel se calcula con:</p>
+        <div class="formula">F₁ [m] = 8.656 × √(D[km] / f[GHz])</div>
+        <p style="margin-top:0.75rem; font-size:12.5px">Donde D es la distancia total entre antenas en km y f es la frecuencia en GHz. El resultado es el radio en el punto medio del enlace.</p>
+      </div>
+      <div class="data-card">
+        <h3>Regla del 60%</h3>
+        <p>Para un enlace de radio limpio, se recomienda mantener libre al menos el <strong style="color:var(--blue)">60% del radio F₁</strong>.</p>
+        <p style="margin-top:0.75rem">Si la zona libre es mayor al 60%, la pérdida por difracción es despreciable (&lt; 0.5 dB).</p>
+        <div class="formula">Libre mínimo = 0.6 × F₁</div>
+      </div>
+      <div class="data-card">
+        <h3>Frecuencias comunes</h3>
+        <table class="data-table" style="margin-top:0">
+          <thead><tr><th>Banda</th><th>Frecuencia</th><th>Uso típico</th></tr></thead>
+          <tbody>
+            <tr><td>900 MHz</td><td>0.9 GHz</td><td>ISM largo alcance</td></tr>
+            <tr><td>2.4 GHz</td><td>2.4 GHz</td><td>WiFi, Ubiquiti</td></tr>
+            <tr><td>5.8 GHz</td><td>5.8 GHz</td><td>WiFi 5, enlaces IP</td></tr>
+            <tr><td>11 GHz</td><td>11 GHz</td><td>Microondas licenciado</td></tr>
+            <tr><td>23 GHz</td><td>23 GHz</td><td>Backhaul urbano</td></tr>
+            <tr><td>28 GHz</td><td>28 GHz</td><td>5G mmWave</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="data-card" style="margin-bottom:1.5rem">
+      <h3>Efecto de obstrucciones</h3>
+      <p>Cualquier obstáculo dentro de la primera zona de Fresnel produce difracción, lo que puede atenuar la señal o incluso reforzarla (cuando la reflexión está en fase).</p>
+      <p style="margin-top:0.75rem">La tabla a continuación muestra la penalización aproximada según la fracción de F₁ obstruida:</p>
+      <table class="data-table" style="margin-top:1rem">
+        <thead><tr><th>Obstrucción / F₁</th><th>Pérdida adicional aprox.</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td>&lt; 0%</td><td>~6 dB de ganancia posible</td><td style="color:var(--green)">✔ Excelente</td></tr>
+          <tr><td>0–20%</td><td>0–0.5 dB</td><td style="color:var(--green)">✔ Recomendado</td></tr>
+          <tr><td>20–40%</td><td>0.5–6 dB</td><td style="color:var(--amber)">⚠ Marginal</td></tr>
+          <tr><td>&gt; 40%</td><td>&gt; 6 dB</td><td style="color:var(--red)">✘ Crítico</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-info">
+    <span class="footer-name">🛰 Planificador de Radioenlaces con IA</span>
+    <span>creado por Joaquin Rodriguez</span>
+  </div>
+  <div class="footer-right">
+    <a href="tel:+5493584196481">📞 +54 9 358 4196481</a>
+    <a href="https://github.com/joaquin-developer-gif" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px; margin-right:4px">
+        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+      </svg>GitHub
+    </a>
+  </div>
+</footer>
+
+<script>
+/* -------- NAVIGATION -------- */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+
+  const page = document.getElementById('page-' + id);
+  const nav = document.getElementById('nav-' + id);
+
+  if (page) page.classList.add('active');
+  if (nav) nav.classList.add('active');
+}
+
+/* -------- THEME MODE -------- */
+function applyTheme(theme) {
+  const button = document.getElementById('theme-toggle');
+
+  if (theme === 'light') {
+    document.body.classList.add('light-mode');
+    if (button) button.textContent = '🌙 Modo oscuro';
+  } else {
+    document.body.classList.remove('light-mode');
+    if (button) button.textContent = '☀️ Modo claro';
+  }
+
+  localStorage.setItem('wireless-theme', theme);
+}
+
+function toggleTheme() {
+  const isLight = document.body.classList.contains('light-mode');
+  applyTheme(isLight ? 'dark' : 'light');
+}
+
+/* -------- DISTANCE UNIT -------- */
+let distUnit = 'km';
+
+function setDistUnit(unit) {
+  distUnit = unit;
+
+  document.getElementById('btn-km').classList.toggle('active', unit === 'km');
+  document.getElementById('btn-m').classList.toggle('active', unit === 'm');
+  document.getElementById('dist-unit-label').textContent = unit === 'km' ? '(km)' : '(metros)';
+  document.getElementById('dist-unit-suffix').textContent = unit === 'km' ? 'km' : 'm';
+  document.getElementById('inp-dist').placeholder = unit === 'km' ? 'Ej: 12.5' : 'Ej: 12500';
+}
+
+/* -------- FREQUENCY PRESETS -------- */
+function setFreq(value) {
+  document.getElementById('inp-freq').value = value;
+  syncFreqChips();
+  clearError('field-freq');
+  dismissTip('freq');
+}
+
+function syncFreqChips() {
+  const value = normalizeNum(document.getElementById('inp-freq').value);
+
+  document.querySelectorAll('.freq-chip').forEach(chip => {
+    chip.classList.toggle(
+      'active',
+      chip.id === 'chip-' + value || chip.id === 'chip-' + parseFloat(value)
+    );
+  });
+}
+
+/* -------- VALIDATION -------- */
+function normalizeNum(value) {
+  return String(value).trim().replace(',', '.');
+}
+
+function isValidPositiveNumber(raw) {
+  const value = String(raw).trim();
+
+  if (value === '') return false;
+
+  const validFormat = /^\d+([\.,]\d+)?$/.test(value);
+  if (!validFormat) return false;
+
+  const numericValue = parseFloat(normalizeNum(value));
+  return Number.isFinite(numericValue) && numericValue > 0;
+}
+
+function validateNum(input, fieldId) {
+  if (input.value.trim() === '') {
+    clearError(fieldId);
+    return;
+  }
+
+  if (!isValidPositiveNumber(input.value)) {
+    addError(fieldId);
+    return;
+  }
+
+  clearError(fieldId);
+}
+
+function validateOptionalNum(input, fieldId) {
+  if (input.value.trim() === '') {
+    clearError(fieldId);
+    return;
+  }
+  if (!isValidPositiveNumber(input.value)) {
+    addError(fieldId);
+    return;
+  }
+  clearError(fieldId);
+}
+
+function addError(fieldId) {
+  const field = document.getElementById(fieldId);
+  if (field) field.classList.add('has-error');
+}
+
+function clearError(fieldId) {
+  const field = document.getElementById(fieldId);
+  if (field) field.classList.remove('has-error');
+}
+
+function getNum(id) {
+  const raw = document.getElementById(id).value;
+  if (!isValidPositiveNumber(raw)) return NaN;
+  return parseFloat(normalizeNum(raw));
+}
+
+/* -------- SUELO PLANO AUTOMÁTICO -------- */
+function getTerrainProfile() {
+  // La interfaz ya no solicita puntos manuales. El backend analiza
+  // automáticamente un suelo plano cuando se cargan ambas antenas.
+  return [];
+}
+
+/* -------- TRUNCATE WITHOUT ROUNDING -------- */
+function trunc2(number) { return Math.trunc(number * 100) / 100; }
+function fmt(number) { return Number.isFinite(Number(number)) ? trunc2(Number(number)).toFixed(2) : '—'; }
+
+/* -------- CALCULATION -------- */
+async function calcular() {
+  let ok = true;
+  const distRaw = getNum('inp-dist');
+  const freq = getNum('inp-freq');
+  const h1 = getNum('inp-h1');
+  const h2 = getNum('inp-h2');
+  const obsDistRaw = document.getElementById('inp-obs-dist').value.trim();
+  const obsHeightRaw = document.getElementById('inp-obs-height').value.trim();
+
+  if (!Number.isFinite(distRaw) || distRaw <= 0) { addError('field-dist'); ok = false; }
+  if (!Number.isFinite(freq) || freq <= 0) { addError('field-freq'); ok = false; }
+
+  const distKm = distUnit === 'm' ? distRaw / 1000 : distRaw;
+  let obsDist = null;
+  let obsHeight = null;
+
+  const hasAnyObstacleValue = obsDistRaw !== '' || obsHeightRaw !== '';
+  if (hasAnyObstacleValue) {
+    obsDist = parseFloat(normalizeNum(obsDistRaw));
+    obsHeight = parseFloat(normalizeNum(obsHeightRaw));
+
+    if (!Number.isFinite(obsDist) || obsDist <= 0 || obsDist >= distKm) {
+      addError('field-obs-dist');
+      ok = false;
+    } else {
+      clearError('field-obs-dist');
+    }
+
+    if (!Number.isFinite(obsHeight) || obsHeight <= 0) {
+      addError('field-obs-height');
+      ok = false;
+    } else {
+      clearError('field-obs-height');
+    }
+  } else {
+    clearError('field-obs-dist');
+    clearError('field-obs-height');
+  }
+
+  if (!ok) return;
+
+  const terrainProfile = hasAnyObstacleValue
+    ? [
+        { distance_km: '0', elevation_m: '0' },
+        { distance_km: String(obsDist), elevation_m: String(obsHeight) },
+        { distance_km: String(distKm), elevation_m: '0' }
+      ]
+    : [];
+  const errorBox = document.getElementById('api-error');
+  errorBox.style.display = 'none';
+
+  try {
+    const response = await fetch('/api/calculate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        distance_km: String(distKm), frequency_ghz: String(freq),
+        antenna_a_m: Number.isFinite(h1) ? String(h1) : null,
+        antenna_b_m: Number.isFinite(h2) ? String(h2) : null,
+        terrain_profile: terrainProfile
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || 'No se pudo calcular el enlace.');
+
+    document.getElementById('res-f1').textContent = data.fresnel_m;
+    document.getElementById('res-dist').textContent = data.distance_km;
+    document.getElementById('res-freq').textContent = data.frequency_ghz;
+    document.getElementById('res-60').textContent = data.fresnel_60_m;
+    document.getElementById('res-hmin').textContent = data.terrain_margin_m ?? 'N/A';
+    document.getElementById('res-critical').textContent = data.critical_point_km !== null
+      ? `Punto crítico: ${data.critical_point_km} km desde A`
+      : 'Suelo plano supuesto';
+
+    renderApiStatus(data);
+    renderTerrainResults(data);
+    document.getElementById('results-section').style.display = 'block';
+    drawTerrainProfile(distKm, Number(data.fresnel_m), Number.isFinite(h1) ? h1 : 0, Number.isFinite(h2) ? h2 : 0, terrainProfile, data);
+    document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (err) {
+    errorBox.textContent = err.message;
+    errorBox.style.display = 'block';
+  }
+}
+
+function renderApiStatus(data) {
+  const key = String(data.status_key || 'bad');
+  const cls = key === 'excellent' || key === 'good' ? 'ok' : key === 'regular' ? 'warn' : 'bad';
+  document.getElementById('status-container').innerHTML = `<div class="status-badge ${cls}"><span class="status-dot"></span>${escapeHtml(data.status)} — ${escapeHtml(data.status_message)}</div>`;
+}
+
+function renderTerrainResults(data) {
+  const box = document.getElementById('terrain-results');
+  if (data.terrain_margin_m === null) { box.innerHTML = '<div style="margin-top:10px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);font-size:12px;color:var(--text2)">Ingresá la altura de ambas antenas para evaluar el despeje sobre un suelo plano.</div>'; return; }
+  const margin = Number(data.terrain_margin_m);
+  const color = margin >= 3 ? 'var(--green)' : margin >= 0 ? 'var(--amber)' : 'var(--red)';
+  box.innerHTML = `<div class="section-label" style="margin-bottom:.75rem">Análisis del terreno</div>
+    <div style="margin-top:10px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);font-size:12px;color:var(--text2)">
+      <strong style="color:${color}">Margen mínimo: ${escapeHtml(data.terrain_margin_m)} m</strong><br>
+      Punto crítico: ${escapeHtml(data.critical_point_km)} km desde A · Altura del suelo/obstáculo: ${escapeHtml(data.critical_terrain_elevation_m)} m · LOS: ${escapeHtml(data.critical_line_of_sight_m)} m · Radio F₁: ${escapeHtml(data.critical_fresnel_radius_m)} m
+    </div>`;
+}
+
+/* -------- VISUALIZACIÓN DEL PERFIL -------- */
+function drawTerrainProfile(distKm, f1, h1, h2, profile, data) {
+  const canvas = document.getElementById('fresnel-canvas');
+  const width = canvas.offsetWidth || 380, height = 180;
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#111827'; ctx.fillRect(0, 0, width, height);
+  const pad = 34;
+  const effectiveProfile = profile.length
+    ? profile
+    : [
+        { distance_km: 0, elevation_m: 0 },
+        { distance_km: distKm, elevation_m: 0 }
+      ];
+  const pts = effectiveProfile.map(p => ({x:Number(p.distance_km), y:Number(p.elevation_m)})).filter(p => Number.isFinite(p.x)&&Number.isFinite(p.y)).sort((a,b)=>a.x-b.x);
+  if (pts.length < 2) return;
+  const topA=pts[0].y+h1, topB=pts[pts.length-1].y+h2;
+  const minY=Math.min(...pts.map(p=>p.y), topA-f1, topB-f1)-3;
+  const maxY=Math.max(...pts.map(p=>p.y), topA+f1, topB+f1)+3;
+  const sx=x=>pad+(x/distKm)*(width-pad*2);
+  const sy=y=>height-pad-((y-minY)/(maxY-minY))*(height-pad*2);
+  ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(sx(p.x),sy(p.y)):ctx.moveTo(sx(p.x),sy(p.y)));
+  ctx.lineTo(sx(distKm),height-pad); ctx.lineTo(sx(0),height-pad); ctx.closePath(); ctx.fillStyle='rgba(148,163,184,.20)'; ctx.fill(); ctx.strokeStyle='#94A3B8'; ctx.stroke();
+  ctx.beginPath(); for(let i=0;i<=100;i++){const t=i/100,x=distKm*t,los=topA+(topB-topA)*t,r=17.32*Math.sqrt((x*(distKm-x))/(Math.max(.0001,Number(document.getElementById('inp-freq').value))*distKm)); const y=los-r*.60; i?ctx.lineTo(sx(x),sy(y)):ctx.moveTo(sx(x),sy(y));} ctx.strokeStyle='#10B981';ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(sx(0),sy(topA));ctx.lineTo(sx(distKm),sy(topB));ctx.strokeStyle='#3B82F6';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#94A3B8';ctx.font='10px Inter';ctx.textAlign='center';ctx.fillText(`${fmt(distKm)} km`,width/2,height-5);
+}
+
+/* -------- TIPS CHECKLIST -------- */
+const tipsState = { dist: false, freq: false, h1: false, h2: false, obs: false };
+
+function dismissTip(key) {
+  if (tipsState[key]) return;
+
+  tipsState[key] = true;
+
+  const element = document.getElementById('tip-' + key);
+  if (!element) return;
+
+  element.style.opacity = '0';
+  element.style.maxHeight = element.scrollHeight + 'px';
+  element.style.overflow = 'hidden';
+
+  setTimeout(() => {
+    element.style.transition = 'max-height 0.35s ease, opacity 0.25s ease, margin 0.35s ease';
+    element.style.maxHeight = '0';
+    element.style.margin = '0';
+    element.style.padding = '0';
+  }, 50);
+
+  setTimeout(() => {
+    element.remove();
+
+    const remaining = document.querySelectorAll('#tips-list .tip-item');
+    if (remaining.length === 0) {
+      document.getElementById('tips-done').style.display = 'block';
+    }
+  }, 450);
+}
+
+/* -------- CHAT -------- */
+const chatHistory = [];
+let pendingField = 'dist';
+
+const QUICK = {
+  distancia: '¿Cuál es la distancia total del enlace?\nEjemplo: "la distancia es 15 km" o "15000 metros"',
+  frecuencia: '¿En qué frecuencia opera el equipo?\nEjemplo: "frecuencia 5.8 GHz", "2.4" o "900 MHz".',
+  antenas: '¿A qué altura están las antenas?\nEjemplo: "antena A a 25 metros, antena B a 20 metros".',
+  obstruccion: '¿Existe alguna obstrucción entre la antena A y la antena B? Puede ser una sola o varias.\nSi hay varias, indicá la altura aproximada de la más alta. Ejemplo: "hay varios árboles y el más alto mide 4 metros". Después te preguntaré a qué distancia está ese obstáculo desde la antena A.',
+  calculo: null,
+  'que-es': `La <strong>Zona de Fresnel</strong> es un elipsoide alrededor de la línea de vista entre dos antenas.<br><br>
+  Fórmula usada: <span style="font-family:monospace;color:#3B82F6">F₁ = 8.656 × √(D[km] / f[GHz])</span><br><br>
+  En este proyecto se recomienda mantener libre al menos el <strong>60% de F₁</strong>.`
+};
+
+function extractFirstNumber(text) {
+  const match = String(text).match(/(\d+[\.,]?\d*)/);
+  if (!match) return null;
+
+  const value = parseFloat(match[1].replace(',', '.'));
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function setDistanceField(value, unit = 'km') {
+  const normalizedUnit = String(unit).toLowerCase();
+
+  if (normalizedUnit === 'm' || normalizedUnit.includes('metro')) {
+    setDistUnit('m');
+  } else {
+    setDistUnit('km');
+  }
+
+  document.getElementById('inp-dist').value = value;
+  clearError('field-dist');
+  dismissTip('dist');
+  pendingField = 'freq';
+  updateStepButtons();
+
+  return `✅ Distancia cargada: <strong>${value} ${normalizedUnit.includes('metro') || normalizedUnit === 'm' ? 'm' : 'km'}</strong><br><br>📶 Ahora ingresá la <strong>frecuencia de operación</strong>.<br>Podés escribir, por ejemplo: <strong>2.4 GHz</strong>, <strong>5.8 GHz</strong> o <strong>900 MHz</strong>.`;
+}
+
+function setFrequencyField(value, unit = 'ghz') {
+  let frequencyValue = Number(value);
+
+  if (String(unit).toLowerCase() === 'mhz') {
+    frequencyValue = frequencyValue / 1000;
+  }
+
+  document.getElementById('inp-freq').value = frequencyValue;
+  syncFreqChips();
+  clearError('field-freq');
+  dismissTip('freq');
+  pendingField = 'h1';
+  updateStepButtons();
+
+  return `✅ Frecuencia cargada: <strong>${frequencyValue} GHz</strong><br><br>🗼 Ahora ingresá la <strong>altura de la antena A</strong> en metros.<br>Por ejemplo: <strong>15 m</strong>.`;
+}
+
+function setHeightField(field, value) {
+  if (field === 'h1') {
+    document.getElementById('inp-h1').value = value;
+    clearError('field-h1');
+    dismissTip('h1');
+    pendingField = 'h2';
+    updateStepButtons();
+    return `✅ Altura de antena A cargada: <strong>${value} m</strong><br><br>🗼 Ahora ingresá la <strong>altura de la antena B</strong> en metros.<br>Por ejemplo: <strong>12 m</strong>.`;
+  }
+
+  if (field === 'h2') {
+    document.getElementById('inp-h2').value = value;
+    clearError('field-h2');
+    dismissTip('h2');
+    pendingField = 'obs_height';
+    updateStepButtons();
+    return `✅ Altura de antena B cargada: <strong>${value} m</strong><br><br>🌳 ¿Existe alguna obstrucción entre la antena A y la antena B?<br>Puede ser <strong>una sola o varias</strong>. Si hay varias, decime la <strong>altura aproximada de la más alta</strong>.<br>Por ejemplo: <strong>"hay varios árboles y el más alto mide 4 metros"</strong>.<br>También podés responder: <strong>"no hay obstrucción"</strong>.`;
+  }
+
+  return '';
+}
+
+function setObstructionHeightField(value) {
+  document.getElementById('inp-obs-height').value = value;
+  clearError('field-obs-height');
+  pendingField = 'obs_distance';
+  updateStepButtons();
+
+  return `✅ Altura de la obstrucción más alta cargada: <strong>${value} m</strong><br><br>
+    📍 ¿A qué distancia aproximada desde la <strong>antena A</strong> se encuentra ese obstáculo?<br>
+    Por ejemplo: <strong>"a 4 km de la antena A"</strong>.`;
+}
+
+function setObstructionDistanceField(value, unit = 'km') {
+  let distanceKm = Number(value);
+
+  if (String(unit).toLowerCase().includes('metro') || String(unit).toLowerCase() === 'm') {
+    distanceKm = distanceKm / 1000;
+  }
+
+  document.getElementById('inp-obs-dist').value = distanceKm;
+  clearError('field-obs-dist');
+  dismissTip('obs');
+  pendingField = null;
+  updateStepButtons();
+
+  const height = document.getElementById('inp-obs-height').value;
+
+  return `✅ Obstrucción cargada: <strong>${height || '?'} m</strong> de altura, ubicada a <strong>${distanceKm} km</strong> desde la antena A.<br><br>
+    Perfecto. Ahora clickeá el botón verde de la derecha.
+    Te mostrará el resultado completo. ¡Muchas gracias!`;
+}
+
+function updatePendingFieldFromAI(aiText) {
+  const text = String(aiText).toLowerCase();
+
+  if (text.includes('frecuencia') || text.includes('vas a utilizar')) {
+    pendingField = 'freq';
+    return;
+  }
+
+  if (text.includes('altura de la antena a') || text.includes('altura antena a') || text.includes('altura de la antena 1') || text.includes('altura antena 1')) {
+    pendingField = 'h1';
+    return;
+  }
+
+  if (text.includes('altura de la antena b') || text.includes('altura antena b') || text.includes('altura de la antena 2') || text.includes('altura antena 2')) {
+    pendingField = 'h2';
+    return;
+  }
+
+  if ((text.includes('distancia') || text.includes('ubicada') || text.includes('ubicado')) && (text.includes('obstáculo') || text.includes('obstaculo') || text.includes('obstrucción') || text.includes('obstruccion'))) {
+    pendingField = 'obs_distance';
+    return;
+  }
+
+  if (text.includes('obstáculo') || text.includes('obstaculo') || text.includes('árbol') || text.includes('arbol') || text.includes('edificio') || text.includes('cerro')) {
+    pendingField = 'obs_height';
+    return;
+  }
+
+  if (text.includes('distancia') || text.includes('separados') || text.includes('separación')) {
+    pendingField = 'dist';
+  }
+}
+
+function getCompletedSteps() {
+  return {
+    1: isValidPositiveNumber(document.getElementById('inp-dist').value),
+    2: isValidPositiveNumber(document.getElementById('inp-freq').value),
+    3:
+      isValidPositiveNumber(document.getElementById('inp-h1').value) &&
+      isValidPositiveNumber(document.getElementById('inp-h2').value),
+    4:
+      (
+        isValidPositiveNumber(document.getElementById('inp-obs-height').value) &&
+        isValidPositiveNumber(document.getElementById('inp-obs-dist').value)
+      ) || pendingField === null
+  };
+}
+
+function getStepNumber(key) {
+  const steps = {
+    distancia: 1,
+    frecuencia: 2,
+    antenas: 3,
+    obstruccion: 4
+  };
+
+  return steps[key] || 1;
+}
+
+function getFirstIncompleteStep() {
+  const completed = getCompletedSteps();
+
+  for (let step = 1; step <= 4; step++) {
+    if (!completed[step]) return step;
+  }
+
+  return 4;
+}
+
+function getStepKey(step) {
+  const keys = {
+    1: 'distancia',
+    2: 'frecuencia',
+    3: 'antenas',
+    4: 'obstruccion'
+  };
+
+  return keys[step];
+}
+
+function updateStepButtons() {
+  const completed = getCompletedSteps();
+  const currentStep = getFirstIncompleteStep();
+
+  for (let step = 1; step <= 4; step++) {
+    const button = document.getElementById(`step-btn-${step}`);
+    if (!button) continue;
+
+    button.classList.toggle('completed', completed[step]);
+    button.classList.toggle('current-step', step === currentStep && !completed[step]);
+  }
+}
+
+function chatShortcut(key) {
+  const labels = {
+    distancia: 'Quiero ingresar la distancia del enlace',
+    frecuencia: 'Quiero elegir la frecuencia de operación',
+    antenas: 'Quiero cargar las alturas de las antenas',
+    obstruccion: 'Quiero cargar una obstrucción entre antenas'
+  };
+
+  const requestedStep = getStepNumber(key);
+  const firstIncompleteStep = getFirstIncompleteStep();
+
+  if (requestedStep > firstIncompleteStep) {
+    const requiredKey = getStepKey(firstIncompleteStep);
+    const requiredButton = document.getElementById(`step-btn-${firstIncompleteStep}`);
+    const requiredLabel = requiredButton
+      ? requiredButton.textContent.trim()
+      : `paso ${firstIncompleteStep}`;
+
+    addMsg('user', labels[key]);
+    addMsg(
+      'ai',
+      `Para cargar los datos de forma ordenada, primero seleccioná el botón <strong>${requiredLabel}</strong>. Después continuamos con el paso ${requestedStep}.`,
+      true
+    );
+
+    pendingField = {
+      distancia: 'dist',
+      frecuencia: 'freq',
+      antenas: 'h1',
+      obstruccion: 'obs_height'
+    }[requiredKey];
+
+    if (requiredButton) {
+      requiredButton.animate(
+        [
+          { transform: 'scale(1)' },
+          { transform: 'scale(1.06)' },
+          { transform: 'scale(1)' }
+        ],
+        { duration: 500 }
+      );
+    }
+
+    return;
+  }
+
+  const userText = labels[key];
+  addMsg('user', userText);
+
+  if (key === 'distancia') pendingField = 'dist';
+  if (key === 'frecuencia') pendingField = 'freq';
+  if (key === 'antenas') pendingField = 'h1';
+  if (key === 'obstruccion') pendingField = 'obs_height';
+
+  addMsg('ai', QUICK[key], true);
+  updateStepButtons();
+}
+
+function hasInvalidHeightUnit(text) {
+  const normalized = String(text).toLowerCase();
+
+  const invalidUnitPattern = /(?:^|\s|\d)(km|kil[oó]metros?|ghz|mhz|cm|cent[ií]metros?|mm|mil[ií]metros?|ft|pies?|pulgadas?)(?:\b|$)/i;
+  return invalidUnitPattern.test(normalized);
+}
+
+function heightUnitError(antennaName) {
+  return `
+    ⚠️ La altura de la antena ${antennaName} debe expresarse en
+    <strong>metros</strong>.<br><br>
+    Ejemplos válidos: <strong>15 m</strong>,
+    <strong>15 metros</strong> o simplemente <strong>15</strong>.
+  `;
+}
+
+function parseChat(text) {
+  const t = String(text).toLowerCase();
+  const replies = [];
+  const number = extractFirstNumber(t);
+
+  const saysNoObstacle =
+    t.includes('no hay obstáculo') ||
+    t.includes('no hay obstaculo') ||
+    t.includes('sin obstáculo') ||
+    t.includes('sin obstaculo') ||
+    t.includes('no hay nada') ||
+    t === 'no';
+
+  if (pendingField && number !== null) {
+    if (pendingField === 'dist') {
+      const unit = t.includes('metro') || t.includes(' m') ? 'm' : 'km';
+      replies.push(setDistanceField(number, unit));
+      return replies.join('<br>');
+    }
+
+    if (pendingField === 'freq') {
+      const unit = t.includes('mhz') ? 'mhz' : 'ghz';
+      replies.push(setFrequencyField(number, unit));
+      return replies.join('<br>');
+    }
+
+    if (pendingField === 'h1') {
+      if (hasInvalidHeightUnit(t)) {
+        return heightUnitError('A');
+      }
+
+      replies.push(setHeightField('h1', number));
+      return replies.join('<br>');
+    }
+
+    if (pendingField === 'h2') {
+      if (hasInvalidHeightUnit(t)) {
+        return heightUnitError('B');
+      }
+
+      replies.push(setHeightField('h2', number));
+      return replies.join('<br>');
+    }
+
+    if (pendingField === 'obs_height' && !saysNoObstacle) {
+      replies.push(setObstructionHeightField(number));
+      return replies.join('<br>');
+    }
+
+    if (pendingField === 'obs_distance' && !saysNoObstacle) {
+      const unit = t.includes('metro') && !t.includes('km') ? 'm' : 'km';
+      replies.push(setObstructionDistanceField(number, unit));
+      return replies.join('<br>');
+    }
+  }
+
+  const distMatch = t.match(/(?:distancia|separados|separación|separacion|enlace).*?(\d+[\.,]?\d*)\s*(km|kilómetros|kilometros|metros|m\b)/);
+  if (distMatch) {
+    replies.push(setDistanceField(parseFloat(distMatch[1].replace(',', '.')), distMatch[2]));
+  }
+
+  const freqMatch = t.match(/(?:frecuencia|freq|operación|operacion)?\s*(\d+[\.,]?\d*)\s*(ghz|mhz)/);
+  if (freqMatch) {
+    replies.push(setFrequencyField(parseFloat(freqMatch[1].replace(',', '.')), freqMatch[2]));
+  }
+
+  const ant1Match = t.match(/(?:antena\s*(a|1)|altura\s*(a|1))[\D]*(\d+[\.,]?\d*)/);
+  if (ant1Match) {
+    if (hasInvalidHeightUnit(t)) {
+      replies.push(heightUnitError('A'));
+    } else {
+      replies.push(
+        setHeightField(
+          'h1',
+          parseFloat(ant1Match[3].replace(',', '.'))
+        )
+      );
+    }
+  }
+
+  const ant2Match = t.match(/(?:antena\s*(b|2)|altura\s*(b|2))[\D]*(\d+[\.,]?\d*)/);
+  if (ant2Match) {
+    if (hasInvalidHeightUnit(t)) {
+      replies.push(heightUnitError('B'));
+    } else {
+      replies.push(
+        setHeightField(
+          'h2',
+          parseFloat(ant2Match[3].replace(',', '.'))
+        )
+      );
+    }
+  }
+
+  const obsWords = ['árbol', 'arbol', 'edificio', 'obstáculo', 'obstaculo', 'cerro', 'torre', 'construcción', 'construccion', 'poste', 'obstrucción', 'obstruccion'];
+  const hasObsWord = obsWords.some(word => t.includes(word));
+  const obsHeightMatch = t.match(/(\d+[\.,]?\d*)\s*(metros?|m\b)/);
+  const obsDistanceMatch = t.match(/(?:a|ubicad[oa]\s+a|distancia\s+de)\s*(\d+[\.,]?\d*)\s*(km|kilómetros|kilometros|metros|m\b)/);
+
+  if (pendingField === 'obs_height' && hasObsWord && !obsHeightMatch) {
+    return 'Perfecto. Si hay una sola obstrucción, indicá su altura aproximada. Si hay varias, indicá la altura de la más alta. Ejemplo: <strong>4 metros</strong>.';
+  }
+
+  if (pendingField === 'obs_height' && hasObsWord && obsHeightMatch) {
+    const value = parseFloat(obsHeightMatch[1].replace(',', '.'));
+    if (!isNaN(value) && value > 0 && value < 1000) {
+      replies.push(setObstructionHeightField(value));
+      return replies.join('<br>');
+    }
+  }
+
+  if (pendingField === 'obs_distance' && obsDistanceMatch) {
+    const value = parseFloat(obsDistanceMatch[1].replace(',', '.'));
+    replies.push(setObstructionDistanceField(value, obsDistanceMatch[2]));
+    return replies.join('<br>');
+  }
+
+  if (saysNoObstacle) {
+    dismissTip('obs');
+    document.getElementById('inp-obs-height').value = '';
+    document.getElementById('inp-obs-dist').value = '';
+    pendingField = null;
+    dismissTip('obs');
+    replies.push('✅ Sin obstrucciones registradas. Ya podés calcular el enlace.');
+  }
+
+  const calcWords = ['calcula', 'calculá', 'calcular', 'resultado', 'dame el resultado'];
+  if (calcWords.some(word => t.includes(word))) {
+    setTimeout(() => calcular(), 200);
+    replies.push('🔢 Calculando con los datos ingresados...');
+  }
+
+  if (replies.length === 0) {
+    if (t.includes('fresnel')) return QUICK['que-es'];
+    if (t.includes('hola') || t.includes('buenas')) return 'Hola. Decime la distancia del enlace para empezar.';
+    if (t.includes('gracias')) return 'De nada. Si querés recalcular con otros valores, pasame los nuevos datos.';
+  }
+
+  return replies.join('<br>');
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMsg('user', text);
+  input.value = '';
+  input.style.height = 'auto';
+
+  const pendingBeforeParse = pendingField;
+  const localReply = parseChat(text);
+
+  if (localReply) {
+    addMsg('ai', localReply, true);
+  }
+
+  /*
+   * Cuando el flujo local reconoce y procesa un dato, no se consulta
+   * nuevamente a Ollama. Esto evita respuestas duplicadas o contradictorias.
+   * Ollama se utiliza solamente cuando el mensaje no corresponde a un dato
+   * esperado por el formulario.
+   */
+  if (localReply) {
+    return;
+  }
+
+  askAI(text);
+}
+
+async function askAI(userText) {
+  const typingId = addTyping();
+
+  const dist = document.getElementById('inp-dist').value;
+  const freq = document.getElementById('inp-freq').value;
+  const h1 = document.getElementById('inp-h1').value;
+  const h2 = document.getElementById('inp-h2').value;
+  const unit = document.getElementById('dist-unit-suffix').textContent;
+
+  const contextMessage = `
+Datos actuales del formulario:
+Distancia: ${dist ? dist + ' ' + unit : 'no cargada'}
+Frecuencia: ${freq ? freq + ' GHz' : 'no cargada'}
+Altura antena A: ${h1 ? h1 + ' m' : 'no cargada'}
+Altura antena B: ${h2 ? h2 + ' m' : 'no cargada'}
+Suelo: plano supuesto automáticamente a partir de la altura de las antenas
+
+Consulta del usuario:
+${userText}
+  `.trim();
+
+  chatHistory.push({ role: 'user', content: userText });
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'llama3:latest',
+        message: contextMessage
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || 'No se pudo conectar con la IA local.');
+    }
+
+    let aiText = data.response || 'No pude procesar la respuesta.';
+
+    updatePendingFieldFromAI(aiText);
+
+    const obsTagMatch = aiText.match(/\[OBS:(\d+[\.,]?\d*)\]/);
+    if (obsTagMatch) {
+      const obsVal = obsTagMatch[1].replace(',', '.');
+      addObstruction('', obsVal);
+      aiText = aiText.replace(/\[OBS:\d+[\.,]?\d*\]\s*/, '');
+    }
+
+    chatHistory.push({ role: 'assistant', content: aiText });
+
+    removeTyping(typingId);
+    addMsg('ai', aiText, false);
+  } catch (err) {
+    removeTyping(typingId);
+    addMsg(
+      'ai',
+      'No pude conectar con la IA local. Verificá que Ollama esté abierto, que el backend FastAPI esté corriendo y que el modelo llama3:latest exista. También podés seguir usando el cálculo manual.',
+      false
+    );
+  }
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
+function addMsg(role, content, allowHtml = false) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar ' + role;
+  avatar.textContent = role === 'ai' ? 'AI' : 'Yo';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.innerHTML = allowHtml ? String(content) : escapeHtml(content).replace(/\n/g, '<br>');
+
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+
+  return div;
+}
+
+function addTyping() {
+  const id = 'typing-' + Date.now();
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.id = id;
+  div.innerHTML = `
+    <div class="msg-avatar ai">AI</div>
+    <div class="msg-bubble" style="display:flex;align-items:center;gap:5px;padding:12px 16px">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--text3);animation:blink 1.2s infinite 0s"></span>
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--text3);animation:blink 1.2s infinite 0.2s"></span>
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--text3);animation:blink 1.2s infinite 0.4s"></span>
+    </div>
+  `;
+
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return id;
+}
+
+function removeTyping(id) {
+  const element = document.getElementById(id);
+  if (element) element.remove();
+}
+
+function autoResize(element) {
+  element.style.height = 'auto';
+  element.style.height = Math.min(element.scrollHeight, 120) + 'px';
+}
+
+
+/* -------- RESET / LIMPIAR PÁGINA -------- */
+function getInitialChatHtml() {
+  return `
+    <div class="msg ai">
+      <div class="msg-avatar ai">F</div>
+      <div class="msg-bubble">
+        ¡Hola! Soy tu asistente para calcular la <strong>Zona de Fresnel</strong>.<br><br>
+        📡 Para iniciar, ingresá la <strong>distancia entre la antena A y la antena B</strong>.<br>
+        Podés escribirla en kilómetros o metros.<br><br>
+        Ejemplos: <strong>“10 km”</strong> o <strong>“10000 metros”</strong>.
+        <div id="tips-list" style="display:none">
+          <div class="tip-item" id="tip-dist"></div>
+          <div class="tip-item" id="tip-freq"></div>
+          <div class="tip-item" id="tip-h1"></div>
+          <div class="tip-item" id="tip-h2"></div>
+          <div class="tip-item" id="tip-obs"></div>
+        </div>
+        <div id="tips-done" style="display:none"></div>
+      </div>
+    </div>
+  `;
+}
+
+function resetTipsState() {
+  Object.keys(tipsState).forEach(key => {
+    tipsState[key] = false;
+  });
+}
+
+function resetCanvas() {
+  const canvas = document.getElementById('fresnel-canvas');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function resetPageData() {
+  const confirmReset = confirm('¿Querés borrar todos los datos cargados, resultados y mensajes del chat?');
+  if (!confirmReset) return;
+
+  // Formulario principal
+  ['inp-dist', 'inp-freq', 'inp-h1', 'inp-h2', 'inp-obs-dist', 'inp-obs-height', 'chat-input'].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.value = '';
+  });
+
+  const chatInput = document.getElementById('chat-input');
+  if (chatInput) chatInput.style.height = 'auto';
+
+  setDistUnit('km');
+  document.querySelectorAll('.freq-chip').forEach(chip => chip.classList.remove('active'));
+  document.querySelectorAll('.field.has-error').forEach(field => field.classList.remove('has-error'));
+
+  // Resultados
+  ['res-f1', 'res-dist', 'res-freq', 'res-60', 'res-hmin'].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = '—';
+  });
+
+  const resultsSection = document.getElementById('results-section');
+  if (resultsSection) resultsSection.style.display = 'none';
+
+  const statusContainer = document.getElementById('status-container');
+  if (statusContainer) statusContainer.innerHTML = '';
+
+  const terrainResults = document.getElementById('terrain-results');
+  if (terrainResults) terrainResults.innerHTML = '';
+  const apiError = document.getElementById('api-error');
+  if (apiError) apiError.style.display = 'none';
+
+  resetCanvas();
+
+  // Chat
+  const chatMessages = document.getElementById('chat-messages');
+  if (chatMessages) {
+    chatMessages.innerHTML = getInitialChatHtml();
+    chatMessages.scrollTop = 0;
+  }
+
+  chatHistory.length = 0;
+  pendingField = 'dist';
+  resetTipsState();
+  updateStepButtons();
+
+  // Limpia almacenamiento temporal sin borrar el tema elegido
+  sessionStorage.clear();
+  Object.keys(localStorage).forEach(key => {
+    if (key !== 'wireless-theme') localStorage.removeItem(key);
+  });
+
+  showPage('home');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* -------- INITIALIZATION -------- */
+document.addEventListener('DOMContentLoaded', () => {
+  const savedTheme = localStorage.getItem('wireless-theme') || 'dark';
+  applyTheme(savedTheme);
+  updateStepButtons();
+  pendingField = 'dist';
+
+});
+
+</script>
+</body>
+</html>
